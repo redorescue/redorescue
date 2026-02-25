@@ -628,7 +628,7 @@ function restore_init() {
 		file_put_contents($sfd, base64_decode($status->image->sfd_bin));
 		if (!unmount($status->drive.'*')) return "Target partition busy or unable to be unmounted";
 		$log = shell_exec("wipefs --all --force /dev/".$status->drive);
-		$log .= usleep()(500000);
+		$log .= usleep(500000);
 		$log .= shell_exec("dd if=$mbr of=/dev/".$status->drive." bs=32768 count=1 2>&1");
 		$log .= shell_exec("sync");
 		$log .= usleep(500000);
