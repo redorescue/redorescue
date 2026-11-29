@@ -75,16 +75,30 @@ $status = get_status();
 
 <script>
 
+var pollTimer = null;
+var pollStopped = false;
+var consecutiveErrors = 0;
+
+function stopPolling() {
+	pollStopped = true;
+	if (pollTimer !== null) {
+		clearTimeout(pollTimer);
+		pollTimer = null;
+	}
+}
+
 function exit() {
+	stopPolling();
 	$('#content').load('/ajax/exit.php');
 }
 
 function again() {
+	stopPolling();
 	location.replace('/');
 }
 
 function cancel() {
-	bootbox.confirm({ 
+	bootbox.confirm({
 		message: '<h3>Are you sure?</h3><p>Canceling will abort and the image verification will not be completed!</p>',
 		buttons: {
 			confirm: {
@@ -96,67 +110,80 @@ function cancel() {
 				className: 'btn-default'
 			}
 		},
-		callback: function(result){
-			if (result) $('#content').load('/ajax/exit.php');
+		callback: function(result) {
+			if (result) {
+				stopPolling();
+				$('#content').load('/ajax/exit.php');
+			}
 		}
 	});
 }
 
 function copyLog() {
-	$('#log-box').select();
-  	document.execCommand("copy");
+	copyTextToClipboard('#log-box');
 }
 
-function start() {
-	// Begin timed interval updates
-	var updater = setInterval(function() {
-		$.ajax({
-			'url': '/ajax/execute-verify.php',
-	       		'type': 'GET',
-		})
-		.done(function(data) {
-			r = $.parseJSON(data);
-			if (r['status']) {
-				// Success: Insert content on page
-				if (r['overall_pct'] != null) {
-					$('#overall_pct').html(r['overall_pct']+'%');
-					$('#overall_bar').width(r['overall_pct']+'%');
-				}
-				if (r['part_pct'] != null) $('#part_pct').html(r['part_pct']);
-				if (r['part_num'] != null) $('#part_num').html(r['part_num']);
-				if (r['part_size'] != null) $('#part_size').html(r['part_size']);
-				if (r['part_used'] != null) $('#part_used').html(' / '+r['part_used']);
-				if (r['part_mode'] != null) $('#part_mode').html(' '+r['part_mode']);
-				if (r['time_elapsed'] != null) $('#time_elapsed').html(r['time_elapsed']);
-				if (r['time_remaining'] != null) $('#time_remaining').html(r['time_remaining']);
-				if (r['speed'] != null) $('#speed').html(r['speed']);
-				if (r['target'] != null) $('#target').html(r['target']);
-				if (r['details'] != null) $('#details').html(r['details']);
-				if (r['log_msg'] != null) {
-					$('#log-box').scrollTop($('#log-box')[0].scrollHeight).append(r['log_msg']+"\n");
-				}
-				if (r['done'] != null) {
-					// Operation complete
-					clearInterval(updater);
-					$('#overall_pct').html('100%');
-					$('#overall_bar').width('100%').parent().removeClass('active');
-					$('#cancel').hide();
-					$('#again').show();
-					$('#exit').show();
-					bootbox.alert("<h3><i class='fas fa-check-circle text-success'></i> Verification complete</h3><p>All done! "+r['done']+"</p>");
-				}
-			} else {
-				// Failure: An error occurred
-				clearInterval(updater);
-				$('#overall_bar').addClass('progress-bar-danger').parent().removeClass('active');
-				bootbox.alert("<h3><i class='fas fa-times-circle text-danger'></i> Fatal error</h3><p>Operation failed and must be canceled. The error given was:</p><p><code>"+r['log_msg']+"</code></p>");
+function pollVerify() {
+	if (pollStopped) return;
+	$.ajax({
+		url: '/ajax/execute-verify.php',
+		type: 'GET',
+		dataType: 'json'
+	})
+	.done(function(r) {
+		if (pollStopped) return;
+		consecutiveErrors = 0;
+		if (r && r.status) {
+			if (r.overall_pct != null) {
+				$('#overall_pct').text(r.overall_pct + '%');
+				$('#overall_bar').width(parseFloat(r.overall_pct) + '%');
 			}
-		});
-	}, 1 * 1000);
+			if (r.part_pct != null) $('#part_pct').text(r.part_pct);
+			if (r.part_num != null) $('#part_num').text(r.part_num);
+			if (r.part_size != null) $('#part_size').text(r.part_size);
+			if (r.part_used != null) $('#part_used').text(' / ' + r.part_used);
+			if (r.part_mode != null) $('#part_mode').text(' ' + r.part_mode);
+			if (r.time_elapsed != null) $('#time_elapsed').text(r.time_elapsed);
+			if (r.time_remaining != null) $('#time_remaining').text(r.time_remaining);
+			if (r.speed != null) $('#speed').text(r.speed);
+			if (r.details != null) $('#details').text(r.details);
+			if (r.log_msg != null) {
+				var $lb = $('#log-box');
+				$lb.val($lb.val() + r.log_msg + "\n").scrollTop($lb[0].scrollHeight);
+			}
+			if (r.done != null) {
+				stopPolling();
+				$('#overall_pct').text('100%');
+				$('#overall_bar').width('100%').parent().removeClass('active');
+				$('#cancel').hide();
+				$('#again').show();
+				$('#exit').show();
+				bootbox.alert("<h3><i class='fas fa-check-circle text-success'></i> Verification complete</h3><p>All done! " + escapeHtml(r.done) + "</p>");
+				return;
+			}
+			pollTimer = setTimeout(pollVerify, 1000);
+		} else {
+			stopPolling();
+			$('#overall_bar').addClass('progress-bar-danger').parent().removeClass('active');
+			var msg = (r && r.log_msg) ? r.log_msg : 'Unknown error';
+			bootbox.alert("<h3><i class='fas fa-times-circle text-danger'></i> Fatal error</h3><p>Operation failed and must be canceled. The error given was:</p><p><code>" + escapeHtml(msg) + "</code></p>");
+		}
+	})
+	.fail(function(xhr, status) {
+		if (pollStopped) return;
+		consecutiveErrors++;
+		if (consecutiveErrors >= 5) {
+			stopPolling();
+			$('#overall_bar').addClass('progress-bar-danger').parent().removeClass('active');
+			bootbox.alert("<h3><i class='fas fa-times-circle text-danger'></i> Connection error</h3><p>Lost communication with the backend service (" + escapeHtml(status) + ").</p>");
+		} else {
+			pollTimer = setTimeout(pollVerify, 1500);
+		}
+	});
 }
 
 $(document).ready(function() {
-	start();
+	pollVerify();
 });
 
 </script>

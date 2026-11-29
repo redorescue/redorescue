@@ -1,16 +1,25 @@
 #!/bin/bash
 
 CMDFILE=/root/cmd.txt
-INT=3
+EXITFILE=/tmp/cmd.exit
+PIDFILE=/tmp/cmd.pid
+INT=1
 
 echo "Redo monitoring service started."
 while :
 do
-	if [ -f $CMDFILE ]; then
-		CMD=$(cat $CMDFILE)
-		rm -f $CMDFILE
+	if [ -f "$CMDFILE" ]; then
+		CMD=$(cat "$CMDFILE")
+		rm -f "$CMDFILE" "$EXITFILE"
 		echo "Executing: $CMD"
-		/bin/bash -c "( $CMD ) 2>&1"
-	fi	
-	sleep $INT;
+		setsid /bin/bash -o pipefail -c "( $CMD ) 2>&1" &
+		CPID=$!
+		echo "$CPID" > "$PIDFILE"
+		wait "$CPID"
+		RC=$?
+		rm -f "$PIDFILE"
+		echo "$RC" > "${EXITFILE}.tmp"
+		mv -f "${EXITFILE}.tmp" "$EXITFILE"
+	fi
+	sleep "$INT"
 done

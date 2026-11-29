@@ -2,12 +2,18 @@
 // Load status
 $status = get_status();
 
-// Force refresh the list of disks 
+// Clear previous drive selection so returning to this step allows choosing a different target drive
+unset($status->drive);
+unset($status->parts);
+unset($status->type);
+set_status($status);
+
+// Force refresh the list of disks
 $disks = get_disks(TRUE);
 
 // Get list of disk options
 $disk_options = get_disk_options($disks);
-if (sizeof($disk_options)==0) crash('FATAL ERROR: No disks found!');
+if (count($disk_options) === 0) crash('FATAL ERROR: No disks found!');
 ?>
 
 <h1>Restore</h1>
@@ -22,7 +28,7 @@ if (sizeof($disk_options)==0) crash('FATAL ERROR: No disks found!');
       <div class="col-sm-10">
         <select id="drive" class="form-control">
 	<?php
-	foreach ($disk_options as $ov=>$od) print "<option value='$ov'>$od</option>";
+	foreach ($disk_options as $ov => $od) print "<option value='".h($ov)."'>".h($od)."</option>";
 	?>
         </select>
       </div>
@@ -43,9 +49,12 @@ $("#redo_form").submit(function(event) {
 	event.preventDefault();
 	var url = 'action.php?page=restore-4';
 	var drive = $('#drive').val();
-	var posting = $.post(url, { drive: drive });
-	posting.done(function(data) {
-		$("#content").html($(data));
-	});
+	$.post(url, { drive: drive })
+		.done(function(data) {
+			$("#content").html(data);
+		})
+		.fail(function(xhr) {
+			bootbox.alert('<h3>Error</h3><p>' + escapeHtml(xhr.statusText || 'Failed to load next step') + '</p>');
+		});
 });
 </script>

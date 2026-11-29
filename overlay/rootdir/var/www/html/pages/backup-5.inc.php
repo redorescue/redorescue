@@ -3,7 +3,8 @@
 $status = get_status();
 
 // Save the posted directory
-if (array_key_exists('dir', $_REQUEST)) $status->dir = $_REQUEST['dir'];
+if (array_key_exists('dir', $_REQUEST)) $status->dir = (string) $_REQUEST['dir'];
+if (!property_exists($status, 'dir')) $status->dir = '';
 
 // Make sure the path exists
 if (!is_dir(sane_path($status->dir))) crash('Not a valid path: '.sane_path($status->dir), 'backup-4');
@@ -12,7 +13,11 @@ if (!is_dir(sane_path($status->dir))) crash('Not a valid path: '.sane_path($stat
 set_status($status);
 
 $suggested_name = date('Ymd');
-if (!empty($status->hostname)) $suggested_name .= '-'.$status->hostname;
+if (!empty($status->hostname)) {
+	$clean_host = preg_replace('/[^a-zA-Z0-9\-\_]/', '-', (string) $status->hostname);
+	$clean_host = trim(preg_replace('/-+/', '-', $clean_host), '-');
+	if ($clean_host !== '') $suggested_name .= '-'.$clean_host;
+}
 ?>
 
 <h1>Backup</h1>
@@ -24,7 +29,7 @@ if (!empty($status->hostname)) $suggested_name .= '-'.$status->hostname;
   <div class="form-group">
     <label class="col-sm-2 control-label">Name <a data-toggle="tooltip" title="Your name should contain only letters, numbers, dashes and underscores"><i class="fas fa-info-circle text-info"></i></a></label>
     <div class="col-sm-10">
-      <input class="form-control" id="name" name="name" placeholder="<?php print $suggested_name; ?>" value="<?php print $suggested_name; ?>" type="text">
+      <input class="form-control" id="name" name="name" placeholder="<?php print h($suggested_name); ?>" value="<?php print h($suggested_name); ?>" type="text">
     </div>
   </div>
 
@@ -50,19 +55,21 @@ $("#redo_form").submit(function(event) {
 	var name = $('#name').val();
 	var notes = $('#notes').val();
 	$.ajax({
-		'url': '/ajax/save-id.php',
-       		'type': 'POST',
-		data: { type: 'backup', name: name, notes: notes },
+		url: '/ajax/save-id.php',
+		type: 'POST',
+		dataType: 'json',
+		data: { type: 'backup', name: name, notes: notes }
 	})
-	.done(function(data) {
-		r = $.parseJSON(data);
-		if (r['status']) {
-			// Success: Proceed to next page
+	.done(function(r) {
+		if (r && r.status) {
 			$('#content').load('action.php?page=backup-progress');
 		} else {
-			// Failure: Notify user of error
-			bootbox.alert('<h3>Invalid backup name</h3><div class="alert alert-danger"><p><i class="fas fa-exclamation-triangle"></i> <b>Error: ' + r['error'] + '</b></p></div><p>Check your settings and try again.</p>');
+			var err = (r && r.error) ? r.error : 'Invalid backup name';
+			bootbox.alert('<h3>Invalid backup name</h3><div class="alert alert-danger"><p><i class="fas fa-exclamation-triangle"></i> <b>Error: ' + escapeHtml(err) + '</b></p></div><p>Check your settings and try again.</p>');
 		}
+	})
+	.fail(function(xhr) {
+		bootbox.alert('<h3>Error</h3><p>' + escapeHtml(xhr.statusText || 'Failed to save backup name') + '</p>');
 	});
 });
 </script>

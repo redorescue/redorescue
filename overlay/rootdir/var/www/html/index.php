@@ -41,6 +41,9 @@ set_status($status);
 
 // Set QR data
 define('QR_DATA', 'QSw3KUU5Jl1JPSQsVjxDQSo6JTUzPEcwVTxVOVYxQy06MTRVSiw2TSY+NyRSCmAK');
+$qr_text = h(convert_data(QR_DATA));
+$vnc_pass = file_exists(VNCPASS_FILE) ? h(trim((string) file_get_contents(VNCPASS_FILE))) : 'unavailable';
+$vnc_host = empty($status->ip) ? 'this system' : '<b>'.h($status->ip).'</b>';
 ?>
 <!doctype html>
 <html lang="en">
@@ -71,11 +74,11 @@ define('QR_DATA', 'QSw3KUU5Jl1JPSQsVjxDQSo6JTUzPEcwVTxVOVYxQy06MTRVSiw2TSY+NyRSC
       <div id="flex-footer">
         <div class="row">
           <div class="col-xs-6">
-	    <span class="small text-muted">Version <?php print get_version(); ?></span>
+	    <span class="small text-muted">Version <?php print h(get_version()); ?></span>
           </div>
 	  <div class="col-xs-6 text-right">
-	    <span class="small"><i class="fas fa-pizza-slice icon-button text-primary" data-toggle="popover" title="Donate" data-content="<div class='small text-center'><img src='/images/qr.php?q=<?php print convert_data(QR_DATA); ?>' width='240' height='240'><h4><i class='fab fa-bitcoin text-warning'></i> BTC:</h4><code><?php print convert_data(QR_DATA); ?></code></div>"></i></span>
-	    <span class="small"><i class="fas fa-key icon-button text-primary" data-toggle="popover" title="Remote access" data-content="<span class='small'>You may also connect via VNC to <?php print (empty($status->ip)?'this system':'<b>'.$status->ip.'</b>'); ?> with password <code><?php print trim(file_get_contents(VNCPASS_FILE)); ?></code></span>"></i></span>
+	    <span class="small"><i class="fas fa-pizza-slice icon-button text-primary" data-toggle="popover" title="Donate" data-content="<div class='small text-center'><img src='/images/qr.php?q=<?php print urlencode(convert_data(QR_DATA)); ?>' width='240' height='240'><h4><i class='fab fa-bitcoin text-warning'></i> BTC:</h4><code><?php print $qr_text; ?></code></div>"></i></span>
+	    <span class="small"><i class="fas fa-key icon-button text-primary" data-toggle="popover" title="Remote access" data-content="<span class='small'>You may also connect via VNC to <?php print $vnc_host; ?> with password <code><?php print $vnc_pass; ?></code></span>"></i></span>
           </div>
         </div>
       </div>
@@ -88,6 +91,29 @@ define('QR_DATA', 'QSw3KUU5Jl1JPSQsVjxDQSo6JTUzPEcwVTxVOVYxQy06MTRVSiw2TSY+NyRSC
     <script src="/assets/bootbox-5.4.0/dist/bootbox.min.js"></script>
 
     <script>
+      function escapeHtml(str) {
+	return String(str == null ? '' : str)
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
+      }
+
+      function copyTextToClipboard(selector) {
+	var $el = $(selector);
+	var text = $el.val();
+	if (navigator.clipboard && window.isSecureContext) {
+		navigator.clipboard.writeText(text).catch(function() {
+			$el.select();
+			document.execCommand("copy");
+		});
+	} else {
+		$el.select();
+		document.execCommand("copy");
+	}
+      }
+
       $(document).ready(function(){
 
 	// Set up popovers
@@ -95,16 +121,16 @@ define('QR_DATA', 'QSw3KUU5Jl1JPSQsVjxDQSo6JTUzPEcwVTxVOVYxQy06MTRVSiw2TSY+NyRSC
 		container: "body",
 		placement: "auto left",
 		trigger: "hover click",
-		html: true,
+		html: true
 	});
 
 	// Get current step and show page
 	$("#content").load("action.php", function(responseTxt, statusTxt, xhr){
 		if(statusTxt == "error") {
 			bootbox.alert({
-			size: "small",
+				size: "small",
 				title: "Error loading content",
-				message: xhr.status + ": " + xhr.statusText,
+				message: escapeHtml(xhr.status + ": " + xhr.statusText)
 			});
 		}
 	});
