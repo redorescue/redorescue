@@ -10,20 +10,34 @@ volumeicon &
 # Launch power manager daemon
 xfce4-power-manager &
 
+# Generate strong random VNC password before launching browser/VNC
+umask 077
+pwgen -s 8 1 > /tmp/vncpasswd
+chmod 600 /tmp/vncpasswd
+umask 022
+
 # Launch X11 VNC server with random password
-( pwgen -A 4 > /tmp/vncpasswd && x11vnc -bg -forever -quiet -display :0 -passwdfile /tmp/vncpasswd ) &
+x11vnc -bg -forever -quiet -display :0 -passwdfile /tmp/vncpasswd &
 
 # Set background image
 nitrogen --restore &
 
-# Start X11 compositor
-compton &
+# Start X11 compositor (picom on Bookworm+, compton on older releases)
+if command -v picom >/dev/null 2>&1; then
+	picom &
+elif command -v compton >/dev/null 2>&1; then
+	compton &
+fi
 
 # Start taskbar
 tint2 &
 
-# Start notification daemon
-( sleep 1 && /usr/lib/i386-linux-gnu/xfce4/notifyd/xfce4-notifyd ) &
+# Start notification daemon (multiarch safe)
+( sleep 1 && for d in /usr/lib/x86_64-linux-gnu /usr/lib/i386-linux-gnu /usr/lib; do
+	if [ -x "$d/xfce4/notifyd/xfce4-notifyd" ]; then
+		exec "$d/xfce4/notifyd/xfce4-notifyd"
+	fi
+done ) &
 
 # Give user 'redo' access to the running X server
 xhost si:localuser:redo &

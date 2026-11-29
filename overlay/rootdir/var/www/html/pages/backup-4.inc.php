@@ -9,11 +9,12 @@ $status = get_status();
 define('FREE_SPACE_THRESHOLD', 100000000);
 
 $u = get_usage();
+if (count($u) === 0) crash('Destination drive is not mounted or inaccessible.', 'backup-3');
 ?>
 
 <h1>Backup</h1>
 <h3>Step 4: Select destination folder</h3>
-<p>The selected drive has <?php print $u['free']; ?> of free space available. Choose a folder to save the backup in:</p>
+<p>The selected drive has <?php print h($u['free']); ?> of free space available. Choose a folder to save the backup in:</p>
 
 <form id="redo_form" class="form-horizontal">
 
@@ -21,7 +22,7 @@ $u = get_usage();
     <label class="col-sm-2 control-label">Location <a data-toggle="tooltip" title="Folder to save the backup in"><i class="fas fa-info-circle text-info"></i></a></label>
     <div class="col-sm-10">
       <div class="input-group">
-        <input class="form-control" id="dir" name="dir" placeholder="/" type="text" value="<?php if (property_exists($status, 'dir')) print $status->dir; ?>">
+        <input class="form-control" id="dir" name="dir" placeholder="/" type="text" value="<?php if (property_exists($status, 'dir')) print h($status->dir); ?>">
         <span class="input-group-btn">
           <button class="btn btn-info" type="button" onClick="chooseDir();"><i class="fas fa-folder-open"></i> Select</button>
         </span>
@@ -44,7 +45,7 @@ $u = get_usage();
 
 $(document).ready(function(){
 	bootbox.alert({
-		message: '<h3>Low space warning</h3><p>There is only <?php print $u['free']; ?> free on the selected destination drive.</p>',
+		message: '<h3>Low space warning</h3><p>There is only ' + <?php print json_encode($u['free']); ?> + ' free on the selected destination drive.</p>',
 		closeButton: true
 	});
 });
@@ -56,27 +57,39 @@ function chooseDir() {
 		message: '<div class="text-center"><i class="fas fa-spin fa-circle-notch text-primary"></i><br>Waiting for folder selection...</div>',
 		closeButton: true
 	});
-	$.post("/ajax/open-dialog.php", { type: "dir", dir: $('#dir').val() })
-		.done(function(data) {
-			bootbox.hideAll();
-			r = $.parseJSON(data);
-			$('#dir').val(r['dir']);
-			if ((typeof r['error'] !== "undefined") && (r['error'] !== null)) {
-				bootbox.alert('<h3>Invalid folder selected</h3><p>'+r['error']+'. A valid folder has been selected for you.</p>');
-			}
-		});
+	$.ajax({
+		url: '/ajax/open-dialog.php',
+		type: 'POST',
+		dataType: 'json',
+		data: { type: 'dir', dir: $('#dir').val() }
+	})
+	.done(function(r) {
+		bootbox.hideAll();
+		if (r && r.cancelled) return;
+		if (r && typeof r.dir !== 'undefined') $('#dir').val(r.dir);
+		if (r && r.error) {
+			bootbox.alert('<h3>Invalid folder selected</h3><p>' + escapeHtml(r.error) + '. Please select a valid folder.</p>');
+		}
+	})
+	.fail(function() {
+		bootbox.hideAll();
+		bootbox.alert('<h3>Error</h3><p>Unable to open folder selection dialog.</p>');
+	});
 }
 
 $("#redo_form").submit(function(event) {
 	event.preventDefault();
 	var dir = $('#dir').val();
 	$.ajax({
-		'url': 'action.php?page=backup-5',
-       		'type': 'POST',
-		data: { dir: dir },
+		url: 'action.php?page=backup-5',
+		type: 'POST',
+		data: { dir: dir }
 	})
 	.done(function(data) {
 		$('#content').html(data);
+	})
+	.fail(function(xhr) {
+		bootbox.alert('<h3>Error</h3><p>' + escapeHtml(xhr.statusText || 'Failed to load next step') + '</p>');
 	});
 });
 

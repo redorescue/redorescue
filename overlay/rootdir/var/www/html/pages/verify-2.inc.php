@@ -13,10 +13,10 @@ $status = get_status();
 <form id="redo_form" class="form-horizontal">
 
   <div class="form-group">
-    <label class="col-sm-2 control-label">Image file <a data-toggle="tooltip" title="Name of the backup image to restore"><i class="fas fa-info-circle text-info"></i></a></label>
+    <label class="col-sm-2 control-label">Image file <a data-toggle="tooltip" title="Name of the backup image to verify"><i class="fas fa-info-circle text-info"></i></a></label>
     <div class="col-sm-10">
       <div class="input-group">
-        <input class="form-control" id="file" name="file" placeholder="mybackup.redo" type="text" value="<?php if (property_exists($status, 'file')) print $status->file; ?>">
+        <input class="form-control" id="file" name="file" placeholder="mybackup.redo" type="text" value="<?php if (property_exists($status, 'file')) print h($status->file); ?>">
         <span class="input-group-btn">
           <button class="btn btn-info" type="button" onClick="chooseFile();"><i class="fas fa-folder-open"></i> Select</button>
         </span>
@@ -40,34 +40,45 @@ function chooseFile() {
 		message: '<div class="text-center"><i class="fas fa-spin fa-circle-notch text-primary"></i><br>Waiting for file selection...</div>',
 		closeButton: true
 	});
-	$.post("/ajax/open-dialog.php", { type: "file", file: $('#file').val() })
-		.done(function(data) {
-			bootbox.hideAll();
-			r = $.parseJSON(data);
-			$('#file').val(r['file']);
-			if ((typeof r['error'] !== "undefined") && (r['error'] !== null)) {
-				bootbox.alert('<h3>Invalid image file</h3><p>'+r['error']+'. Please select a valid backup image.</p>');
-			}
-		});
+	$.ajax({
+		url: '/ajax/open-dialog.php',
+		type: 'POST',
+		dataType: 'json',
+		data: { type: 'file', file: $('#file').val() }
+	})
+	.done(function(r) {
+		bootbox.hideAll();
+		if (r && r.cancelled) return;
+		if (r && typeof r.file !== 'undefined') $('#file').val(r.file);
+		if (r && r.error) {
+			bootbox.alert('<h3>Invalid image file</h3><p>' + escapeHtml(r.error) + '. Please select a valid backup image.</p>');
+		}
+	})
+	.fail(function() {
+		bootbox.hideAll();
+		bootbox.alert('<h3>Error</h3><p>Unable to open file selection dialog.</p>');
+	});
 }
 
 $("#redo_form").submit(function(event) {
 	event.preventDefault();
 	var file = $('#file').val();
 	$.ajax({
-		'url': '/ajax/save-id.php',
-       		'type': 'POST',
-		data: { type: 'verify', file: file },
+		url: '/ajax/save-id.php',
+		type: 'POST',
+		dataType: 'json',
+		data: { type: 'verify', file: file }
 	})
-	.done(function(data) {
-		r = $.parseJSON(data);
-		if (r['status']) {
-			// Success: Proceed to next page
+	.done(function(r) {
+		if (r && r.status) {
 			$('#content').load('action.php?page=verify-3');
 		} else {
-			// Failure: Notify user of error
-			bootbox.alert('<h3>Invalid image file</h3><div class="alert alert-danger"><p><i class="fas fa-exclamation-triangle"></i> <b>Error: ' + r['error'] + '</b></p></div><p>Check your settings and try again.</p>');
+			var err = (r && r.error) ? r.error : 'Invalid image file';
+			bootbox.alert('<h3>Invalid image file</h3><div class="alert alert-danger"><p><i class="fas fa-exclamation-triangle"></i> <b>Error: ' + escapeHtml(err) + '</b></p></div><p>Check your settings and try again.</p>');
 		}
+	})
+	.fail(function(xhr) {
+		bootbox.alert('<h3>Error</h3><p>' + escapeHtml(xhr.statusText || 'Failed to validate image file') + '</p>');
 	});
 });
 

@@ -22,12 +22,28 @@ define('LOADING_HTML', '<p class="text-center" style="margin-top: 5em;"><i class
 
 require_once('functions.inc.php');
 
+$allowed_pages = array(
+	'welcome',
+	'backup-1', 'backup-2', 'backup-3', 'backup-4', 'backup-5', 'backup-progress',
+	'restore-1', 'restore-2', 'restore-3', 'restore-4', 'restore-progress',
+	'verify-1', 'verify-2', 'verify-3', 'verify-progress',
+);
+
 // Determine which page to display
 $page = 'welcome';
-if (isset($_REQUEST['page']))
-	$page = preg_replace('/[^a-z0-9\-]/', '', $_REQUEST['page']);
+if (isset($_REQUEST['page'])) {
+	$page = preg_replace('/[^a-z0-9\-]/', '', (string) $_REQUEST['page']);
+}
+if (!in_array($page, $allowed_pages, TRUE)) {
+	crash('Invalid page requested.', 'welcome');
+}
+
+$page_file = CONTENT.$page.'.inc.php';
+if (!is_file($page_file)) {
+	crash('Requested page was not found.', 'welcome');
+}
 
 // Include requested page
-require_once(CONTENT.$page.'.inc.php');
+require_once($page_file);
 activate_tooltips();
 ?>

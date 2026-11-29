@@ -5,7 +5,7 @@ Description=Redo monitor service
 User=root
 Group=root
 Type=simple
-ExecStart=/bin/bash -c 'exec /root/redo-monitor 2>&1 >> /tmp/redo.log'
+ExecStart=/bin/bash -c 'exec /root/redo-monitor >> /tmp/redo.log 2>&1'
 Restart=always
 RestartSec=10
 

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -euo pipefail
 #
 # Redo Rescue: Backup and Recovery Made Easy <redorescue.com>
 # Copyright (C) 2010-2023 Zebradots Software
@@ -40,17 +41,17 @@ echo -e "---------------------------\n"
 # Check: Must be root
 if [ "$EUID" -ne 0 ]
 	then echo -e "$red* ERROR: Must be run as root.$off\n"
-	exit
+	exit 1
 fi
 
 # Check: No spaces in cwd
-if [[ `pwd` == *" "* ]]
+if [[ "$(pwd)" == *" "* ]]
 	then echo -e "$red* ERROR: Current absolute pathname contains a space.$off\n"
-	exit
+	exit 1
 fi
 
 # Get requested action
-ACTION=$1
+ACTION="${1:-}"
 
 clean() {
 	#
@@ -76,7 +77,7 @@ prepare() {
 		echo -e "$yel* $CACHE does not exist, running debootstrap...$off"
 		sleep 2
 		# Legacy needs: syslinux, syslinux-common, isolinux, memtest86+
-		apt-get install debootstrap squashfs-tools grub-pc-bin \
+		apt-get install --yes debootstrap squashfs-tools grub-pc-bin \
 			grub-efi-amd64-signed shim-signed mtools xorriso \
 			syslinux syslinux-common isolinux memtest86+
 		rm -rf $ROOT; mkdir -p $ROOT
@@ -95,11 +96,13 @@ script_init() {
 	#
 	cat > $ROOT/$FILE <<EOL
 #!/bin/bash
+set -eo pipefail
 
 # System mounts
-mount none -t proc /proc;
-mount none -t sysfs /sys;
+mount none -t proc /proc
+mount none -t sysfs /sys
 mount none -t devpts /dev/pts
+trap 'umount -lf /proc 2>/dev/null || true; umount /sys 2>/dev/null || true; umount /dev/pts 2>/dev/null || true' EXIT
 
 # Set hostname
 echo 'redorescue' > /etc/hostname
@@ -138,19 +141,19 @@ script_build() {
 	if [ "$BASE" == "bookworm" ]; then
 		# Bookworm-specific PHP version and packages
 		PHPV="8.2"
-		PKGS="chromium-common chromium-sandbox volumeicon-alsa exfatprogs"
+		PKGS="chromium-common chromium-sandbox volumeicon-alsa exfatprogs picom"
 	elif [ "$BASE" == "bullseye" ]; then
 		# Bullseye-specific PHP version and packages
 		PHPV="7.4"
-		PKGS="chromium-common chromium-sandbox volumeicon-alsa curlftpfs exfat-utils"
+		PKGS="chromium-common chromium-sandbox volumeicon-alsa curlftpfs exfat-utils exfat-fuse compton pm-utils reiser4progs"
 	elif [ "$BASE" == "buster" ]; then
 		# Buster uses PHP 7.3
 		PHPV="7.3"
-		PKGS="chromium-common chromium-sandbox volti obmenu curlftpfs exfat-utils"
+		PKGS="chromium-common chromium-sandbox volti obconf obmenu curlftpfs exfat-utils exfat-fuse compton pm-utils reiser4progs"
 	else
 		# Stretch uses PHP 7.0
 		PHPV="7.0"
-		PKGS="volti obmenu curlftpfs exfat-utils"
+		PKGS="volti obconf obmenu curlftpfs exfat-utils exfat-fuse compton pm-utils reiser4progs"
 	fi
 	cat >> $ROOT/$FILE <<EOL
 # Install packages
@@ -158,11 +161,11 @@ export DEBIAN_FRONTEND=noninteractive
 apt install --no-install-recommends --yes \
 	\
 	linux-image-$KERN live-boot systemd-sysv firmware-linux-free sudo \
-        vim-tiny pm-utils iptables-persistent iputils-ping net-tools wget \
+        vim-tiny iptables-persistent iputils-ping net-tools wget \
 	openssh-client openssh-server rsync less \
 	\
-	xserver-xorg x11-xserver-utils xinit openbox obconf slim \
-	plymouth plymouth-themes compton dbus-x11 libnotify-bin xfce4-notifyd \
+	xserver-xorg x11-xserver-utils xinit openbox slim \
+	plymouth plymouth-themes dbus-x11 libnotify-bin xfce4-notifyd \
 	gir1.2-notify-0.7 tint2 nitrogen xfce4-appfinder xfce4-power-manager \
 	gsettings-desktop-schemas lxrandr lxmenu-data lxterminal lxappearance \
 	network-manager-gnome gtk2-engines numix-gtk-theme gtk-theme-switch \
@@ -171,9 +174,9 @@ apt install --no-install-recommends --yes \
 	\
 	beep laptop-detect os-prober discover lshw-gtk hdparm smartmontools \
 	nmap time lvm2 gparted gnome-disk-utility baobab gddrescue testdisk \
-	dosfstools ntfs-3g reiserfsprogs reiser4progs hfsutils jfsutils \
+	dosfstools ntfs-3g reiserfsprogs hfsutils jfsutils \
 	smbclient cifs-utils nfs-common sshfs partclone pigz yad f2fs-tools \
-	exfat-fuse btrfs-progs \
+	btrfs-progs \
 	\
 	nginx php-fpm php-cli chromium $PKGS
 
@@ -184,10 +187,10 @@ perl -p -i -e 's/^D/Redo Rescue $VER\nBased on D/' /etc/issue
 perl -p -i -e 's/^set compatible$/set nocompatible/g' /etc/vim/vimrc.tiny
 
 # Use local RTC in Linux (via /etc/adjtime) and disable network time updates
-systemctl disable systemd-timesyncd.service
+systemctl disable systemd-timesyncd.service || true
 
 # Disable SSH server and delete keys
-systemctl disable ssh
+systemctl disable ssh || true
 rm -f /etc/ssh/ssh_host_*
 
 # Prevent chromium "save password" prompts
@@ -211,7 +214,7 @@ echo 'auto_login yes' >> /etc/slim.conf
 echo "Setting default plymouth theme..."
 plymouth-set-default-theme -R redo
 update-initramfs -u
-ln -s /usr/bin/pcmanfm /usr/bin/nautilus
+ln -sf /usr/bin/pcmanfm /usr/bin/nautilus
 
 # Configure nginx/php-fpm application server
 perl -p -i -e 's/^user = .*$/user = root/g' /etc/php/$PHPV/fpm/pool.d/www.conf
@@ -219,7 +222,7 @@ perl -p -i -e 's/^group = .*$/group = root/g' /etc/php/$PHPV/fpm/pool.d/www.conf
 perl -p -i -e 's/^ExecStart=(.*)$/ExecStart=\$1 -R/g' /lib/systemd/system/php$PHPV-fpm.service
 cat > /etc/nginx/sites-available/redo <<'END'
 server {
-	listen		80 default_server;
+	listen		127.0.0.1:80 default_server;
 	server_name	localhost;
 	root		/var/www/html;
 	index		index.php;
@@ -232,7 +235,7 @@ server {
 }
 END
 rm -f /etc/nginx/sites-enabled/default
-ln -s /etc/nginx/sites-available/redo /etc/nginx/sites-enabled/
+ln -sf /etc/nginx/sites-available/redo /etc/nginx/sites-enabled/
 EOL
 }
 
@@ -251,7 +254,7 @@ script_add_nonfree() {
 	cat >> $ROOT/$FILE <<EOL
 echo "Adding non-free packages..."
 # Briefly activate repos to install non-free firmware packages
-perl -p -i -e 's/main$/main non-free non-free-firmware/' /etc/apt/sources.list
+perl -p -i -e 's/\bmain\s*$/main non-free non-free-firmware/' /etc/apt/sources.list
 apt update --yes
 # WARNING: Wireless connections are NOT recommended for backup/restore!
 #
@@ -264,7 +267,7 @@ apt install --yes \
 	firmware-amd-graphics \
 	amd64-microcode \
 	intel-microcode
-perl -p -i -e 's/ non-free non-free-firmware$//' /etc/apt/sources.list
+perl -p -i -e 's/\s+non-free non-free-firmware\s*$//' /etc/apt/sources.list
 apt update --yes
 EOL
 }
@@ -276,7 +279,7 @@ script_shell() {
 	cat >> $ROOT/$FILE << EOL
 echo -e "$red>>> Opening interactive shell. Type 'exit' when done making changes.$off"
 echo
-bash
+bash || true
 EOL
 }
 
@@ -292,7 +295,7 @@ rm -rf /usr/share/doc
 rm -rf /usr/share/man
 
 # Clean up and exit
-apt-get autoremove && apt-get clean
+apt-get autoremove --yes && apt-get clean
 rm -rf /var/lib/dbus/machine-id
 rm -rf /tmp/*
 rm -f /etc/resolv.conf
@@ -382,7 +385,7 @@ create_legacy_iso() {
 	#
 	if [ ! -s "image/live/filesystem.squashfs" ]; then
 		echo -e "$red* ERROR: The squashfs live filesystem is missing.$off\n"
-		exit
+		exit 1
 	fi
 
 	# Apply image changes from overlay
@@ -399,7 +402,7 @@ create_legacy_iso() {
 	
 	# Prepare image
 	echo -e "$yel* Preparing legacy image...$off"
-	mkdir image/isolinux
+	mkdir -p image/isolinux
 	cp $ROOT/boot/vmlinuz* image/live/vmlinuz
 	cp $ROOT/boot/initrd* image/live/initrd
 	cp /boot/memtest86+.bin image/live/memtest
@@ -442,7 +445,7 @@ create_uefi_iso() {
 	#
 	if [ ! -s "image/live/filesystem.squashfs" ]; then
 		echo -e "$red* ERROR: The squashfs live filesystem is missing.$off\n"
-		exit
+		exit 1
 	fi
 
 	# Apply image changes from overlay
@@ -564,4 +567,7 @@ fi
 if [ "$ACTION" == "boot" ]; then
 	# Rebuild existing ISO image (update bootloader)
 	create_iso
+elif [ "$ACTION" != "" ] && [ "$ACTION" != "clean" ] && [ "$ACTION" != "changes" ]; then
+	echo -e "$red* ERROR: Unknown action '$ACTION'. Valid actions: (none), clean, changes, boot.$off\n"
+	exit 1
 fi
