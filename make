@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Redo Rescue: Backup and Recovery Made Easy <redorescue.com>
-# Copyright (C) 2010-2023 Zebradots Software
+# Copyright (C) 2010-2027 Zebradots Software
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -18,7 +18,7 @@
 #
 
 VER=5.0.0
-BASE=bookworm
+BASE=trixie
 ARCH=amd64
 ROOT=rootdir
 FILE=setup.sh
@@ -135,10 +135,10 @@ script_build() {
 	else
 		KERN="amd64"
 	fi
-	if [ "$BASE" == "bookworm" ]; then
-		# Bookworm-specific PHP version and packages
-		PHPV="8.2"
-		PKGS="chromium-common chromium-sandbox volumeicon-alsa exfatprogs"
+	if [ "$BASE" == "trixie" ]; then
+		# Trixie-specific PHP version and packages
+		PHPV="8.4"
+		PKGS="chromium-common chromium-sandbox volumeicon-alsa curlftpfs exfatprogs"
 	elif [ "$BASE" == "bullseye" ]; then
 		# Bullseye-specific PHP version and packages
 		PHPV="7.4"
@@ -160,6 +160,8 @@ apt install --no-install-recommends --yes \
 	linux-image-$KERN live-boot systemd-sysv firmware-linux-free sudo \
 	vim-tiny pm-utils iptables-persistent iputils-ping net-tools wget \
 	curl openssh-client openssh-server rsync less \
+	\
+	live-config locales gxkb \
 	\
 	xserver-xorg x11-xserver-utils xinit openbox obconf slim \
 	plymouth plymouth-themes compton dbus-x11 libnotify-bin xfce4-notifyd \
@@ -459,8 +461,8 @@ create_uefi_iso() {
 
 	# Prepare boot image
 	touch image/REDO
-        cp $ROOT/boot/vmlinuz* image/vmlinuz
-        cp $ROOT/boot/initrd* image/initrd
+	cp $ROOT/boot/vmlinuz* image/vmlinuz
+	cp $ROOT/boot/initrd* image/initrd
 	mkdir -p {image/EFI/{boot,debian},image/boot/grub/{fonts,theme},scratch}
 	cp /usr/share/grub/ascii.pf2 image/boot/grub/fonts/
 	cp /usr/lib/shim/shimx64.efi.signed image/EFI/boot/bootx64.efi

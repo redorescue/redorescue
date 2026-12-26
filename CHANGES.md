@@ -1,11 +1,11 @@
 # Changes to Redo Rescue
 
 ## Version 5.0.0 (pending)
-  * Update base to Debian 12 (bookworm) for improved hardware support
+  * Update base to Debian 13 (trixie) for improved hardware support
   * Remove wireless non-free firmware packages
   * Fix bug that prevented selecting a new disk once one is chosen
   * Add support for mounting and imaging BTRFS filesystems
-  * Drop support for FTP over curl (`curlftpfs` no longer packaged)
+  * Use faster `zstd` compression by default, remain backward compatible
 
 ## Version 4.0.0 (2021-10-06)
   * Update base to Debian 11 (bullseye) for improved hardware support
