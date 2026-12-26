@@ -186,7 +186,7 @@ perl -p -i -e 's/^D/Redo Rescue $VER\nBased on D/' /etc/issue
 perl -p -i -e 's/^set compatible$/set nocompatible/g' /etc/vim/vimrc.tiny
 
 # Use local RTC in Linux (via /etc/adjtime) and disable network time updates
-systemctl disable systemd-timesyncd.service
+systemctl disable systemd-timesyncd
 
 # Disable SSH server and delete keys
 systemctl disable ssh
