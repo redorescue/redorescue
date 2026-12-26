@@ -158,8 +158,8 @@ export DEBIAN_FRONTEND=noninteractive
 apt install --no-install-recommends --yes \
 	\
 	linux-image-$KERN live-boot systemd-sysv firmware-linux-free sudo \
-        vim-tiny pm-utils iptables-persistent iputils-ping net-tools wget \
-	openssh-client openssh-server rsync less \
+	vim-tiny pm-utils iptables-persistent iputils-ping net-tools wget \
+	curl openssh-client openssh-server rsync less \
 	\
 	xserver-xorg x11-xserver-utils xinit openbox obconf slim \
 	plymouth plymouth-themes compton dbus-x11 libnotify-bin xfce4-notifyd \
@@ -172,8 +172,8 @@ apt install --no-install-recommends --yes \
 	beep laptop-detect os-prober discover lshw-gtk hdparm smartmontools \
 	nmap time lvm2 gparted gnome-disk-utility baobab gddrescue testdisk \
 	dosfstools ntfs-3g reiserfsprogs reiser4progs hfsutils jfsutils \
-	smbclient cifs-utils nfs-common sshfs partclone pigz yad f2fs-tools \
-	exfat-fuse btrfs-progs \
+	smbclient cifs-utils nfs-common sshfs partclone pigz zstd yad \
+	f2fs-tools exfat-fuse btrfs-progs \
 	\
 	nginx php-fpm php-cli chromium $PKGS
 
