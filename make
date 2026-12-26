@@ -138,7 +138,7 @@ script_build() {
 	if [ "$BASE" == "trixie" ]; then
 		# Trixie-specific PHP version and packages
 		PHPV="8.4"
-		PKGS="chromium-common chromium-sandbox volumeicon-alsa curlftpfs exfatprogs"
+		PKGS="chromium-common chromium-sandbox volumeicon-alsa exfatprogs"
 	elif [ "$BASE" == "bullseye" ]; then
 		# Bullseye-specific PHP version and packages
 		PHPV="7.4"
@@ -159,7 +159,7 @@ apt install --no-install-recommends --yes \
 	\
 	linux-image-$KERN live-boot systemd-sysv firmware-linux-free sudo \
 	vim-tiny pm-utils iptables-persistent iputils-ping net-tools wget \
-	curl openssh-client openssh-server rsync less \
+	curl ca-certificates openssh-client openssh-server rsync less \
 	\
 	live-config locales gxkb \
 	\
@@ -173,9 +173,9 @@ apt install --no-install-recommends --yes \
 	\
 	beep laptop-detect os-prober discover lshw-gtk hdparm smartmontools \
 	nmap time lvm2 gparted gnome-disk-utility baobab gddrescue testdisk \
-	dosfstools ntfs-3g reiserfsprogs reiser4progs hfsutils jfsutils \
+	dosfstools ntfs-3g reiserfsprogs jfsutils btrfs-progs f2fs-tools \
 	smbclient cifs-utils nfs-common sshfs partclone pigz zstd yad \
-	f2fs-tools exfat-fuse btrfs-progs \
+	exfat-fuse \
 	\
 	nginx php-fpm php-cli chromium $PKGS
 

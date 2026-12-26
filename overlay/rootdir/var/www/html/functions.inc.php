@@ -590,12 +590,12 @@ function backup_init() {
 	$disks = get_disks();
 	$status->bytes_total = 0;
 	$status->bytes_done = 0;
-	if (count(get_object_vars($status->parts))<1) return 'No partitions selected';
+	if (count((array) $status->parts) < 1) return 'No partitions selected';
 	foreach ($status->parts as $p) {
 		$part_bytes = get_dev_bytes($p);
 		$status->bytes_total += $part_bytes;
-		foreach ($disks->blockdevices as $d) if ($d->name==$status->drive) {
-			foreach ($d->children as $c) if ($c->name==$p) {
+		foreach ($disks->blockdevices as $d) if ($d->name == $status->drive) {
+			foreach ($d->children as $c) if ($c->name == $p) {
 				$da = array();
 				if (!empty($c->label)) $da[] = $c->label;
 				if (!empty($c->os)) $da[] = $c->os;
@@ -624,7 +624,7 @@ function backup_init() {
 	$json_file = sane_path($status->dir).'/'.$status->id.'.'.FILE_EXTENSION;
 	if (file_exists($json_file)) return 'File already exists ('.$json_file.')';
 	$written = file_put_contents($json_file, json_encode($json_data));
-	if ($written===FALSE) return 'Unable to write file ('.$json_file.')';
+	if ($written === FALSE) return 'Unable to write file ('.$json_file.')';
 	$status->logline = 0;
 	set_status($status);
 	shell_exec("truncate -s 0 ".LOG_FILE);
@@ -662,15 +662,15 @@ function restore_init() {
 		file_put_contents($sfd, base64_decode($status->image->sfd_bin));
 		if (!unmount($status->drive.'*')) return "Target partition busy or unable to be unmounted";
 		$log = shell_exec("wipefs --all --force /dev/".$status->drive);
-		$log .= usleep(500000);
+		usleep(500000);
 		$log .= shell_exec("dd if=$mbr of=/dev/".$status->drive." bs=32768 count=1 2>&1");
 		$log .= shell_exec("sync");
-		$log .= usleep(500000);
+		usleep(500000);
 		$log .= shell_exec("sfdisk --force /dev/".$status->drive." < $sfd");
 		$log .= shell_exec("sync");
-		$log .= usleep(500000);
+		usleep(500000);
 		$log .= shell_exec("partprobe /dev/".$status->drive);
-		$log .= usleep(500000);
+		usleep(500000);
 		@unlink($mbr);
 		@unlink($sfd);
 		file_put_contents(LOG_FILE, $log, FILE_APPEND);
