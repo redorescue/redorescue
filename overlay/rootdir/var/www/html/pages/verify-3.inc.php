@@ -62,6 +62,7 @@ if (is_string($image)) crash($image, 'verify-2');
 		'Version'	=> $image->version,
 		'Created'	=> $image->timestamp,
 		'Notes'		=> '<i>'.$image->notes.'</i>',
+		'Compression'	=> image_compression($image),
 		'Drive size'	=> round($image->drive_bytes / (1024**3), 2).'G ('.number_format($image->drive_bytes).' bytes)',
 	);
 
