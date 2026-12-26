@@ -26,12 +26,45 @@ define('STATUS_FILE', TMP_DIR.'status.json');
 define('VNCPASS_FILE', TMP_DIR.'vncpasswd');
 define('MOUNTPOINT', '/mnt/remote');
 define('FILE_EXTENSION', 'redo');
+define('DEFAULT_COMPRESSION', 'zstd');
 
 //
 // Return version number
 //
 function get_version() {
 	return trim(file_get_contents(VER_FILE));
+}
+
+//
+// Return command to compress partclone stream
+//
+function compress_cmd() {
+	return 'zstd --stdout -T0';
+}
+
+//
+// Return command to decompress partition image stream
+//
+function decompress_cmd($compression='pigz') {
+	switch ($compression) {
+	case 'zstd':
+		return 'zstd --decompress --stdout';
+	case 'pigz':
+		return 'pigz --decompress --stdout';
+	default:
+		return NULL;
+	}
+}
+
+//
+// Determine compression format used by backup image
+//
+function image_compression($image) {
+	if ( (is_object($image)) && (property_exists($image, 'compression')) )
+		if (in_array($image->compression, array('zstd', 'pigz')))
+			return $image->compression;
+	// Archives created before zstd support always used pigz
+	return 'pigz';
 }
 
 //
@@ -582,6 +615,7 @@ function backup_init() {
 		'version'	=> get_version(),
 		'timestamp'	=> date('r'),
 		'notes'		=> $status->notes,
+		'compression'	=> DEFAULT_COMPRESSION,
 		'drive_bytes'	=> get_dev_bytes($status->drive),
 		'parts'		=> $status->details,
 		'mbr_bin'	=> base64_encode(extract_mbr($status->drive)),
@@ -784,7 +818,7 @@ function backup_part($dev) {
 	if ($fs_tool!='dd') $fs_mode = "--clone";
 	$cmd = "partclone.$fs_tool $fs_mode --force --UI-fresh 1 --logfile ".TMP_DIR."$dev.log ";
 	$cmd .= " --source /dev/$dev --no_block_detail ";
-	$cmd .= " | pigz --stdout ";
+	$cmd .= " | ".compress_cmd()." ";
 	$cmd .= " | split --numeric-suffixes=1 --suffix-length=3 --additional-suffix=.img --bytes=4096M - ";
 	$cmd .= escape_path(sane_path($status->dir)).'/'.$status->id.'_'.$dev.'_';
 	file_put_contents(CMD_FILE, $cmd);
@@ -815,7 +849,7 @@ function restore_part($src, $dst=NULL) {
 		$image_files = $prefix_path.'_part'.$part_num.'.???';
 	}
 	$cmd = "cat $image_files ";
-	$cmd .= " | pigz --decompress --stdout ";
+	$cmd .= " | ".decompress_cmd(image_compression($status->image))." ";
 	$cmd .= " | partclone.$fs_tool --restore --force --UI-fresh 1 ";
 	$cmd .= " --logfile ".TMP_DIR."$src.log --overwrite /dev/$dst --no_block_detail";
 	file_put_contents(CMD_FILE, $cmd);
@@ -841,7 +875,7 @@ function verify_part($src) {
 		$image_files = $prefix_path.'_part'.$part_num.'.???';
 	}
 	$cmd = "cat $image_files ";
-	$cmd .= " | pigz --decompress --stdout ";
+	$cmd .= " | ".decompress_cmd(image_compression($status->image))." ";
 	$cmd .= " | partclone.chkimg --force --UI-fresh 1 --source - ";
 	$cmd .= " --logfile ".TMP_DIR."$src.log --no_block_detail";
 	file_put_contents(CMD_FILE, $cmd);
