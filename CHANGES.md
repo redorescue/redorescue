@@ -1,11 +1,13 @@
 # Changes to Redo Rescue
 
 ## Version 5.0.0 (pending)
+  * Fix longstanding verify bug that permitted raw images to be selected
+  * Use faster `zstd` compression by default, remain backward compatible
   * Update base to Debian 13 (trixie) for improved hardware support
+  * New PHP 8.4 compatibility changes
   * Remove wireless non-free firmware packages
   * Fix bug that prevented selecting a new disk once one is chosen
   * Add support for mounting and imaging BTRFS filesystems
-  * Use faster `zstd` compression by default, remain backward compatible
 
 ## Version 4.0.0 (2021-10-06)
   * Update base to Debian 11 (bullseye) for improved hardware support
