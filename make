@@ -207,15 +207,6 @@ echo '$USER:$USER' | chpasswd
 echo 'root:$USER' | chpasswd
 echo 'default_user root' >> /etc/slim.conf
 echo 'auto_login yes' >> /etc/slim.conf
-# For trixie: Hide slim's "Unnamed Window"
-sed -i '/<\/applications>/i\
-  <application title="Unnamed Window">\
-    <decor>no</decor>\
-    <iconic>yes</iconic>\
-    <skip_taskbar>yes</skip_taskbar>\
-    <skip_pager>yes</skip_pager>\
-    <focus>no</focus>\
-  </application>' "/root/.config/openbox/rc.xml"
 echo "Setting default plymouth theme..."
 plymouth-set-default-theme -R redo
 update-initramfs -u
