@@ -168,7 +168,7 @@ apt install --no-install-recommends --yes \
 	gir1.2-notify-0.7 tint2 nitrogen xfce4-appfinder xfce4-power-manager \
 	gsettings-desktop-schemas lxrandr lxmenu-data lxterminal lxappearance \
 	network-manager-gnome gtk2-engines numix-gtk-theme gtk-theme-switch \
-	fonts-lato pcmanfm libfm-modules gpicview mousepad x11vnc pwgen xterm \
+	fonts-lato pcmanfm libfm-modules gpicview mousepad x11vnc pwgen \
 	xvkbd adwaita-icon-theme-legacy \
 	\
 	beep laptop-detect os-prober discover lshw-gtk hdparm smartmontools \
