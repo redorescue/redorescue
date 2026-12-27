@@ -5,8 +5,14 @@ $status = get_status();
 // Set operation type
 $status->op = 'restore';
 
-// Save status
+// Clear previous selections
 unset($status->file);
+unset($status->drive);
+unset($status->drive_bytes);
+unset($status->parts);
+unset($status->type);
+
+// Save status
 set_status($status);
 
 // Force refresh the list of disks

@@ -2,9 +2,14 @@
 // Load status
 $status = get_status();
 
-// Set drive name
-if (isset($status->drive)) $_REQUEST['drive'] = $status->drive;
-$status->drive = preg_replace('/[^A-Za-z0-9_\-]/', '', $_REQUEST['drive']);
+// Set drive name (prefer submitted value; fall back to saved status)
+if (!empty($_REQUEST['drive'])) {
+	$status->drive = preg_replace('/[^A-Za-z0-9_\-]/', '', $_REQUEST['drive']);
+} elseif (!empty($status->drive)) {
+	$status->drive = preg_replace('/[^A-Za-z0-9_\-]/', '', $status->drive);
+} else {
+	crash('No source drive selected.', 'backup-1');
+}
 
 // Save status
 set_status($status);

@@ -2,10 +2,17 @@
 // Load status
 $status = get_status();
 
-// Set drive name and size
-if (isset($status->drive)) $_REQUEST['drive'] = $status->drive;
-$status->drive = preg_replace('/[^A-Za-z0-9_\-]/', '', $_REQUEST['drive']);
+// Set drive name and size (prefer submitted value; fall back to saved status)
+if (!empty($_REQUEST['drive'])) {
+	$status->drive = preg_replace('/[^A-Za-z0-9_\-]/', '', $_REQUEST['drive']);
+} elseif (!empty($status->drive)) {
+	$status->drive = preg_replace('/[^A-Za-z0-9_\-]/', '', $status->drive);
+} else {
+	crash('No target drive selected.', 'restore-3');
+}
 $status->drive_bytes = get_dev_bytes($status->drive);
+if ($status->drive_bytes < 1)
+	crash('Unable to determine size of target drive '.$status->drive.'.', 'restore-3');
 
 // Save status
 set_status($status);
