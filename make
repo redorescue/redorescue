@@ -166,7 +166,7 @@ apt install --no-install-recommends --yes \
 	xserver-xorg x11-xserver-utils xinit openbox obconf slim alsa-utils \
 	plymouth plymouth-themes compton dbus-x11 libnotify-bin xfce4-notifyd \
 	gir1.2-notify-0.7 tint2 nitrogen xfce4-appfinder xfce4-power-manager \
-	gsettings-desktop-schemas lxrandr lxmenu-data lxterminal lxappearance \
+	gsettings-desktop-schemas lxrandr lxmenu-data xterm lxappearance \
 	network-manager-gnome gtk2-engines numix-gtk-theme gtk-theme-switch \
 	fonts-lato pcmanfm libfm-modules gpicview mousepad x11vnc pwgen \
 	xvkbd adwaita-icon-theme-legacy \
