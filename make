@@ -203,6 +203,10 @@ useradd --create-home $USER --shell /bin/bash
 adduser $USER sudo
 echo '$USER:$USER' | chpasswd
 
+# Prepare single-user system
+echo 'root:$USER' | chpasswd
+echo 'default_user root' >> /etc/slim.conf
+echo 'auto_login yes' >> /etc/slim.conf
 # For trixie: Hide slim's "Unnamed Window"
 sed -i '/<\/applications>/i\
   <application title="Unnamed Window">\
@@ -212,11 +216,6 @@ sed -i '/<\/applications>/i\
     <skip_pager>yes</skip_pager>\
     <focus>no</focus>\
   </application>' "/root/.config/openbox/rc.xml"
-
-# Prepare single-user system
-echo 'root:$USER' | chpasswd
-echo 'default_user root' >> /etc/slim.conf
-echo 'auto_login yes' >> /etc/slim.conf
 echo "Setting default plymouth theme..."
 plymouth-set-default-theme -R redo
 update-initramfs -u

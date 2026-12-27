@@ -800,6 +800,17 @@
       <y>-1</y>
     </position>
   </application>
+  <!--
+    Trixie-specific workaround to hide the "Unnamed Window"
+    SLiM 1.4.1-2 opens when autologin is enabled
+  -->
+  <application title="Unnamed Window">
+    <decor>no</decor>
+    <iconic>yes</iconic>
+    <skip_taskbar>yes</skip_taskbar>
+    <skip_pager>yes</skip_pager>
+    <focus>no</focus>
+  </application>
   </applications>
 
 </openbox_config>
