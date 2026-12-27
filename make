@@ -163,13 +163,13 @@ apt install --no-install-recommends --yes \
 	\
 	live-config locales gxkb \
 	\
-	xserver-xorg x11-xserver-utils xinit openbox obconf slim \
+	xserver-xorg x11-xserver-utils xinit openbox obconf slim alsa-utils \
 	plymouth plymouth-themes compton dbus-x11 libnotify-bin xfce4-notifyd \
 	gir1.2-notify-0.7 tint2 nitrogen xfce4-appfinder xfce4-power-manager \
 	gsettings-desktop-schemas lxrandr lxmenu-data lxterminal lxappearance \
 	network-manager-gnome gtk2-engines numix-gtk-theme gtk-theme-switch \
-	fonts-lato pcmanfm libfm-modules gpicview mousepad x11vnc pwgen \
-	xvkbd \
+	fonts-lato pcmanfm libfm-modules gpicview mousepad x11vnc pwgen xterm \
+	xvkbd adwaita-icon-theme-legacy \
 	\
 	beep laptop-detect os-prober discover lshw-gtk hdparm smartmontools \
 	nmap time lvm2 gparted gnome-disk-utility baobab gddrescue testdisk \
@@ -184,9 +184,6 @@ perl -p -i -e 's/^D/Redo Rescue $VER\nBased on D/' /etc/issue
 
 # Set vi editor preferences
 perl -p -i -e 's/^set compatible$/set nocompatible/g' /etc/vim/vimrc.tiny
-
-# Use local RTC in Linux (via /etc/adjtime) and disable network time updates
-systemctl disable systemd-timesyncd
 
 # Disable SSH server and delete keys
 systemctl disable ssh
@@ -205,6 +202,16 @@ END
 useradd --create-home $USER --shell /bin/bash
 adduser $USER sudo
 echo '$USER:$USER' | chpasswd
+
+# For trixie: Hide slim's "Unnamed Window"
+sed -i '/<\/applications>/i\
+  <application title="Unnamed Window">\
+    <decor>no</decor>\
+    <iconic>yes</iconic>\
+    <skip_taskbar>yes</skip_taskbar>\
+    <skip_pager>yes</skip_pager>\
+    <focus>no</focus>\
+  </application>' "/root/.config/openbox/rc.xml"
 
 # Prepare single-user system
 echo 'root:$USER' | chpasswd
