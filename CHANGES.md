@@ -5,6 +5,7 @@
   * Use faster `zstd` compression by default, remain backward compatible
   * Update base to Debian 13 (trixie) for improved hardware support
   * New PHP 8.4 compatibility changes
+  * Various interface tweaks and improvements
   * Remove wireless non-free firmware packages
   * Fix bug that prevented selecting a new disk once one is chosen
   * Add support for mounting and imaging BTRFS filesystems
