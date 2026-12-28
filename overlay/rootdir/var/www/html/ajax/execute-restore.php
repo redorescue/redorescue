@@ -74,11 +74,12 @@ if (sizeof($status->progress->exec) > 0) {
 			$return['time_elapsed'] = trim(preg_replace('/[^0-9\:]/', '', $e), ':');
 			$return['time_remaining'] = trim(preg_replace('/[^0-9\:]/', '', $r), ':');
 			$return['speed'] = preg_replace('/Rate\:\s+|,/', '', $s);
-			$return['part_pct'] = preg_replace('/[^0-9\.\%]/', '', $p);
+			$part_pct_num = (float) preg_replace('/[^0-9\.]/', '', $p);
 			// Ignore partclone's initial report of 1.00% complete when speed is "0.00byte/min"
-			if ( (preg_match('/0\.00byte/', $return['speed'])) && ($return['part_pct']=='1.00%') )
-				$return['part_pct'] = '0.00%';
-			$part_pct = $return['part_pct'];
+			if ( (preg_match('/0\.00byte/', $return['speed'])) && (abs($part_pct_num - 1.0) < 0.001) )
+				$part_pct_num = 0.0;
+			$return['part_pct'] = number_format($part_pct_num, 2, '.', '') . '%';
+			$part_pct = $part_pct_num;
 		}
 		if (preg_match('/ERROR|WARNING/i', $l))
 			$return['details'] = $l;
@@ -102,9 +103,10 @@ if (sizeof($status->progress->exec) > 0) {
 		// Return overall progress, if known
 		if ( (sizeof($status->progress->exec) > 0) && (!is_null($part_pct)) ) {
 			$status->bytes_done = 0;
-			foreach ($status->progress->done as $d) $status->bytes_done += $status->image->parts->$d->bytes;
+			foreach ($status->progress->done as $d)
+				$status->bytes_done += $status->image->parts->$d->bytes;
 			$status->bytes_done += intval(($part_pct/100) * $part_bytes);
-			$overall_pct = round((100 * $status->bytes_done) / $status->bytes_total, 2);
+			$overall_pct = number_format((100 * $status->bytes_done) / $status->bytes_total, 2, '.', '');
 			$return['overall_pct'] = $overall_pct;
 			set_status($status);
 		}

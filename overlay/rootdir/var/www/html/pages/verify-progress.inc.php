@@ -138,7 +138,7 @@ function start() {
 				if (r['done'] != null) {
 					// Operation complete
 					clearInterval(updater);
-					$('#overall_pct').html('100%');
+					$('#overall_pct').html('100.00%');
 					$('#overall_bar').width('100%').parent().removeClass('active');
 					$('#cancel').hide();
 					$('#again').show();
