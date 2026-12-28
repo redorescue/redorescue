@@ -76,7 +76,7 @@ if (sizeof($status->progress->exec) > 0) {
 			$return['speed'] = preg_replace('/Rate\:\s+|,/', '', $s);
 			$part_pct_num = (float) preg_replace('/[^0-9\.]/', '', $p);
 			// Ignore partclone's initial report of 1.00% complete when speed is "0.00byte/min"
-			if ( (preg_match('/0\.00byte/', $return['speed'])) && (abs($part_pct_num - 1.0) < 0.001) )
+			if ( (preg_match('/0\.00byte/', $return['speed'])) && ($part_pct_num === 1.0) )
 				$part_pct_num = 0.0;
 			$return['part_pct'] = number_format($part_pct_num, 2, '.', '') . '%';
 			$part_pct = $part_pct_num;
