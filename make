@@ -143,14 +143,10 @@ script_build() {
 		# Bullseye-specific PHP version and packages
 		PHPV="7.4"
 		PKGS="chromium-common chromium-sandbox volumeicon-alsa curlftpfs exfat-utils"
-	elif [ "$BASE" == "buster" ]; then
-		# Buster uses PHP 7.3
-		PHPV="7.3"
-		PKGS="chromium-common chromium-sandbox volti obmenu curlftpfs exfat-utils"
 	else
-		# Stretch uses PHP 7.0
-		PHPV="7.0"
-		PKGS="volti obmenu curlftpfs exfat-utils"
+		# Unsupported
+		echo -e "$red* ERROR: Unsupported Debian release.$off\n"
+		exit 1
 	fi
 	cat >> $ROOT/$FILE <<EOL
 # Install packages
@@ -174,8 +170,8 @@ apt install --no-install-recommends --yes \
 	beep laptop-detect os-prober discover lshw-gtk hdparm smartmontools \
 	nmap time lvm2 gparted gnome-disk-utility baobab gddrescue testdisk \
 	dosfstools ntfs-3g reiserfsprogs jfsutils btrfs-progs f2fs-tools \
-	smbclient cifs-utils nfs-common sshfs partclone pigz zstd yad \
-	exfat-fuse \
+	e2fsprogs smbclient cifs-utils nfs-common sshfs partclone pigz zstd \
+	fdisk yad exfat-fuse \
 	\
 	nginx php-fpm php-cli chromium $PKGS
 
@@ -527,12 +523,26 @@ create_uefi_iso() {
 # Execute functions based on the requested action
 #
 
+        if [ "$BASE" == "trixie" ]; then
+                # Trixie-specific PHP version and packages
+                PHPV="8.4"
+                PKGS="chromium-common chromium-sandbox volumeicon-alsa exfatprogs"
+        elif [ "$BASE" == "bullseye" ]; then
+                # Bullseye-specific PHP version and packages
+                PHPV="7.4"
+                PKGS="chromium-common chromium-sandbox volumeicon-alsa curlftpfs exfat-utils"
+        else    
+                # Unsupported
+                echo -e "$red* ERROR: Unsupported Debian release.$off\n"
+                exit 1
+        fi
+
+
 if [ "$ACTION" == "clean" ]; then
 	# Clean all build files
 	clean
-fi
 
-if [ "$ACTION" == "" ]; then
+elif [ "$ACTION" == "" ]; then
 	# Build new ISO image
 	prepare
 	script_init
@@ -547,9 +557,8 @@ if [ "$ACTION" == "" ]; then
 	chroot_exec
 	create_livefs
 	create_iso
-fi
 
-if [ "$ACTION" == "changes" ]; then
+elif [ "$ACTION" == "changes" ]; then
 	# Enter existing system to make changes
 	echo -e "$yel* Updating existing image.$off"
 	script_init
@@ -558,9 +567,10 @@ if [ "$ACTION" == "changes" ]; then
 	chroot_exec
 	create_livefs
 	create_iso
-fi
-
-if [ "$ACTION" == "boot" ]; then
+elif [ "$ACTION" == "boot" ]; then
 	# Rebuild existing ISO image (update bootloader)
 	create_iso
+else
+	echo -e "$red* Usage: sudo ./make [clean|changes|boot]$off $yel(ISO will be built if no action specified)$off"
+	exit 1
 fi

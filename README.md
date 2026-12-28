@@ -51,7 +51,7 @@
   * Unified backup file format with ability to add notes
   * Shared network drive search and detection
   * Support for various block devices
-  * Read/write support for Samba/CIFS shares, NFS shares, SSH filesystems, and FTP servers
+  * Read/write support for Samba/CIFS shares, NFS shares, and SSH filesystems
 
 
 ## Download
@@ -76,7 +76,9 @@ Redo Rescue can be used in countless ways to recover from disaster, replicate a 
 
 ## Warning
 
-**Redo Rescue is designed to restore a backup image to the same system it was taken from.** Even a byte-for-byte clone of a Windows drive to a target system that is nearly identical may fail to boot, regardless of the backup software used. Certain system changes can easily render a Windows, Mac, or Linux machine unbootable: changing hardware components, adding/removing/swapping disks, making significant configuration changes, or restoring to a different machine are all likely to cause boot issues. Similarly, swapping, moving, resizing, or reordering partitions will almost certainly render most operating systems unbootable. After such changes, an entire backup can be restored successfully (and all files are safely stored on the drive), yet the operating system may fail to boot. _This is not a limitation of the backup solution, but the result of changes to the system configuration. We strongly recommend creating a new backup image after changes are made to your system._
+**Redo Rescue is designed to restore a backup image to the same system it was taken from.** Even a byte-for-byte clone of a Windows drive to a target system that is nearly identical may fail to boot, regardless of the backup software used. Certain system changes can easily render a Windows, Mac, or Linux machine unbootable: changing hardware components, adding/removing/swapping disks, making significant configuration changes, or restoring to a different machine are all likely to cause boot issues.
+
+Similarly, swapping, moving, resizing, or reordering partitions will almost certainly render most operating systems unbootable. After such changes, an entire backup can be restored successfully (and all files are safely stored on the drive), yet the operating system may fail to boot. _This is not a limitation of the backup solution, but the result of changes to the system configuration. We strongly recommend creating a new backup image after changes are made to your system._
 
 Redo Rescue relies on [sfdisk](https://manpages.debian.org/stretch/util-linux/sfdisk.8.en.html) to backup and restore partition tables, and [partclone](https://manpages.debian.org/stretch/partclone/partclone.8.en.html) to create and restore backups of the data on each partition. Both are considered very reliable but could contain unknown bugs.
 
@@ -101,6 +103,11 @@ After building, it's easy to modify a file or install a package without rebuildi
   1. `exit` and the ISO will be updated automatically
 
 Source code for previous releases can be found on [SourceForge](https://sourceforge.net/projects/redobackup/files/src/).
+
+
+## Contributing
+
+The **Redo Rescue** live CD attracts significant attention for its streamlined build script and clean user interface. With the advent of agentic coding tools, it is now easier than ever to submit pull requests. While PRs are always encouraged, Redo Rescue is driven by the [Unix philosophy](https://en.wikipedia.org/wiki/Unix_philosophy) to do one thing and do it well. For this reason, new features that could adversely impact UX, clutter the UI, serve primarily edge cases, or do not directly facilitate creating and restoring backups are unlikely to be added.
 
 
 ## License
