@@ -88,6 +88,15 @@ Redo Rescue relies on [sfdisk](https://manpages.debian.org/stretch/util-linux/sf
 * By default the system logs in as the `root` user with password `redo`.
 
 
+## FAQ
+
+#### Why does Redo boot to a console / black screen / blinking cursor on my machine?
+It's likely that your machine contains hardware that isn't supported by Debian stable. Very old hardware may have had its support removed from more recent kernels, while newer hardware may not yet enjoy full support in the kernels that ship with Debian stable. _In either case, if your hardware isn't supported by Debian stable, it will not work with Redo either._
+
+#### How can I tell whether my hardware works with Debian stable?
+Download a Debian stable ISO live CD image and try to boot from it. Does everything seem to work? Then it will likely work with Redo. If Debian stable works but the most recent version of Redo doesn't, we'd like to know more about your specific hardware configuration. _If Debian doesn't work on your hardware, please don't bother opening an issue with Redo._
+
+
 ## Build
 
 To build an ISO image from within Debian Linux:
