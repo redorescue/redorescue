@@ -160,6 +160,7 @@ apt install --no-install-recommends --yes \
 	network-manager-gnome gtk2-engines numix-gtk-theme gtk-theme-switch \
 	fonts-lato pcmanfm libfm-modules gpicview mousepad x11vnc pwgen \
 	xvkbd adwaita-icon-theme-legacy numix-icon-theme librsvg2-common \
+	xfce4-terminal \
 	\
 	beep laptop-detect os-prober discover lshw-gtk hdparm smartmontools \
 	nmap time lvm2 gparted gnome-disk-utility baobab gddrescue testdisk \
