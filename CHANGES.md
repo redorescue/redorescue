@@ -1,6 +1,6 @@
 # Changes to Redo Rescue
 
-## Version 5.0.0 (pending)
+## Version 5.0.0 (2026-12-28)
   * Fix longstanding verify bug that permitted raw images to be selected
   * Use faster `zstd` compression by default, remain backward compatible
   * Update base to Debian 13 (trixie) for improved hardware support
