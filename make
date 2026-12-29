@@ -17,7 +17,7 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 #
 
-VER=5.0.0
+VER=5.1.0
 BASE=trixie
 ARCH=amd64
 ROOT=rootdir
@@ -114,14 +114,8 @@ ff02::1		ip6-allnodes
 ff02::2		ip6-allrouters
 END
 
-# Set default locale
-cat >> /etc/bash.bashrc <<END
-export LANG="C"
-export LC_ALL="C"
-END
-
 # Export environment
-export HOME=/root; export LANG=C; export LC_ALL=C;
+export HOME=/root; export LANG=C.UTF-8; export LC_ALL=C.UTF-8;
 
 EOL
 }

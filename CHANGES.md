@@ -1,5 +1,9 @@
 # Changes to Redo Rescue
 
+## Version 5.1.0 (pending)
+  * Fix locale settings for proper UTF-8 support
+  * Narrow Trixie-specific workaround for SLiM window bug in `rc.xml`
+
 ## Version 5.0.0 (2026-12-28)
   * Fix longstanding verify bug that permitted raw images to be selected
   * Use faster `zstd` compression by default, remain backward compatible
