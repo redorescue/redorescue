@@ -151,7 +151,8 @@ apt install --no-install-recommends --yes \
 	vim-tiny pm-utils iptables-persistent iputils-ping net-tools wget \
 	curl ca-certificates openssh-client openssh-server rsync less \
 	\
-	live-config locales gxkb \
+	live-config live-tools locales keyboard-configuration console-setup \
+	gxkb \
 	\
 	xserver-xorg x11-xserver-utils xinit openbox obconf slim alsa-utils \
 	plymouth plymouth-themes compton dbus-x11 libnotify-bin xfce4-notifyd \
