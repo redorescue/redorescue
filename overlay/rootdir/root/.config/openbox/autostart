@@ -4,9 +4,6 @@ nm-applet &
 # Start volume control applet (Debian 11+)
 volumeicon &
 
-# Start volume control applet (legacy)
-#volti &
-
 # Launch power manager daemon
 xfce4-power-manager &
 
@@ -21,6 +18,13 @@ compton &
 
 # Start taskbar
 tint2 &
+
+# Keyboard switcher
+export XKB=`setxkbmap -query 2>/dev/null | sed -n 's/^layout:[[:space:]]*//p'`
+if [ -n "$XKB" ] && [ "$XKB" != "us" ]; then
+	gxkb &
+	break
+fi
 
 # Start notification daemon
 ( sleep 1 && /usr/lib/i386-linux-gnu/xfce4/notifyd/xfce4-notifyd ) &

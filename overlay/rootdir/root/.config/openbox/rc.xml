@@ -804,7 +804,7 @@
     Trixie-specific workaround to hide the "Unnamed Window"
     SLiM 1.4.1-2 opens when autologin is enabled
   -->
-  <application name="" class="" title="Unnamed Window" type="normal">
+  <application name="" class="" type="normal">
     <decor>no</decor>
     <iconic>yes</iconic>
     <skip_taskbar>yes</skip_taskbar>
